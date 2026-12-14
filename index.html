@@ -100,6 +100,13 @@
 
   #mport { position: absolute; left: 0; top: 0; width: 900px; height: 1440px; transform-origin: 0 0; transform: translate(0, 900px) rotate(-90deg); }
   #mport .mwm { position: absolute; }
+  /* end of the phone intro: the video's wordmark (turned with the stage) swings upright, the labels fade in */
+  body.phone #intro.fromvid #mbox, body.phone #intro.fromvid #mlabels { transition: none; }
+  body.phone #intro.fromvid video { transition: opacity .1s .05s; }
+  body.phone #intro.fromvid .mwm { animation: mwturn .9s cubic-bezier(.55,0,.25,1) .1s both; }
+  body.phone #intro.fromvid .ml { animation: mlin .55s cubic-bezier(.2,.7,.3,1) both; animation-delay: calc(.55s + var(--d, 0s)); }
+  @keyframes mwturn { from { transform: translate(-3.75px, 0) rotate(90deg) scale(.7736); } to { transform: none; } }
+  @keyframes mlin { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
   #mport .lid { position: absolute; left: 87px; width: 500.5px; background-size: 500.5px 55.5px; background-repeat: repeat-y; }
   #mport .ml { position: absolute; width: 340px; display: flex; flex-direction: column; align-items: flex-start; text-align: left; font-family: BJ, YF, sans-serif; }
   #mport .ml p { margin: 0; white-space: nowrap; }
@@ -143,6 +150,8 @@
   .enter svg { width: 27px; height: 12px; fill: currentColor; }
   .enter::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .3s; }
   a:hover .enter::after, a:active .enter::after, a:focus-visible .enter::after { transform: scaleX(1); }
+  .hit.enter { position: absolute; display: block; margin: 0; padding: 0; }
+  .hit.enter::after { display: none; }
   .mfoot { height: 60px; margin-top: 32px; background: url(m/footer.webp?v=1797209260) center / auto 100% repeat-x; }
   .mera { padding: 12px 20px; font-size: 15px; margin-top: 8px; }
   .mwork { padding: 22px 20px 10px; }
@@ -231,9 +240,10 @@
   #m-artworks.go .mhero + .mera { animation: mwipeL .5s .85s cubic-bezier(.6,0,.3,1) both; }
   #m-artworks.go .mera + .mwork img { animation: mup .6s 1.05s both; }
   #m-artworks.go .mera + .mwork > :not(img) { animation: mup .6s 1.2s both; }
-  #m-map.go .mmap .mb { animation: mwipeT .9s .55s cubic-bezier(.5,0,.3,1) both; }
-  #m-map.go .mmap .mr { animation: mwipeL 1s 1.2s linear both; }
-  #m-map.go #msp i { animation: mpop .4s both; animation-delay: calc(1.3s + var(--i) * .11s); }
+  /* the map draws itself exactly as on desktop (same Figma motion, cropped to the map), then the live map takes over */
+  .mmap .mdraw { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+  #m-map.drawing .mmap .mdraw { opacity: 1; }
+  #m-map.drawing .mmap .mb, #m-map.drawing .mmap .mr, #m-map.drawing #msp { visibility: hidden; }
   #m-map.go .mlist a { animation: mup .45s both; animation-delay: calc(1.5s + var(--n) * .06s); }
   body.phone #home, body.phone .page:not(.mpage) { display: none !important; }
 </style>
@@ -247,7 +257,7 @@
  <div id="stage">
   <img id="mbox" src="m/home-box.webp?v=1797209260" alt="">
   <video id="introVid" class="cover" poster="img/intro-poster.webp?v=1797204821" muted playsinline preload="auto">
-    <source src="video/unfold-hevc.mp4?v=1797204821" type='video/mp4; codecs="hvc1"'>
+    <source src="video/unfold-hevc.mp4?v=1797204821" type='video/mp4; codecs="hvc1.1.6.L153.B0"'>
     <source src="video/unfold.mp4?v=1797204821" type="video/mp4">
   </video>
   <svg class="fill" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
@@ -400,7 +410,7 @@ $('#mpages').innerHTML = `
 </section>
 <section class="page mpage" id="m-map" hidden>${mhead('map')}
   <div class="mhero" style="background:#c4dcd6;color:#fd6854"><h1 data-mpick="0">Gallery map</h1><span class="cn">展览地图</span></div>
-  <div class="msec"><div class="mmap" id="mmap"><img class="mb" src="m/map-base.webp?v=1797209260" alt="Gallery map"><img class="mr" src="m/map-route.webp?v=1797209260" alt=""><div id="msp"></div>${MSTAMPS.map((c,i) => `<a class="st" href="#map-0${i+1}" data-mpick="${i+1}" style="left:${(c[0]/7.65).toFixed(3)}%;top:${(c[1]/7.56).toFixed(3)}%" aria-label="Work 0${i+1}"></a>`).join('')}<div class="lens" id="mlens"></div></div>
+  <div class="msec"><div class="mmap" id="mmap"><img class="mb" src="m/map-base.webp?v=1797209260" alt="Gallery map"><img class="mr" src="m/map-route.webp?v=1797209260" alt=""><video class="mdraw" muted playsinline preload="auto" src="video/m-map-draw.mp4?v=1797213387"></video><div id="msp"></div>${MSTAMPS.map((c,i) => `<a class="st" href="#map-0${i+1}" data-mpick="${i+1}" style="left:${(c[0]/7.65).toFixed(3)}%;top:${(c[1]/7.56).toFixed(3)}%" aria-label="Work 0${i+1}"></a>`).join('')}<div class="lens" id="mlens"></div></div>
   <div id="mpanel"></div>
   ${card('artworks','Artworks','展品','#fd6854','#faf6eb')}</div>${foot}
 </section>`;
@@ -446,13 +456,13 @@ const ML = [   /* left edges sit 43 units in from each wall's fold, the same on 
   { go:'artworks', x:202, top:1055, c:'#FAF6EB', t:'Artworks',      cn:'展品' },
 ];
 $('#mlabels').innerHTML = `<div id="mport"><i class="lid" style="top:-2200px;height:2220px;background-image:url(m/lid-top.webp?v=1797210606)"></i><i class="lid" style="top:1420px;height:2220px;background-image:url(m/lid-bottom.webp?v=1797210606)"></i><img class="mwm" src="m/home-wordmark.webp?v=1797209260" alt="餐牌 MENU ENGLISH" style="left:223.7px;top:633.2px;width:230.1px;height:215.6px">` +
-  ML.map(l => `<div class="ml" style="left:${l.x}px;top:${l.top}px;color:${l.c}"><p class="t">${l.t}</p><p class="c">${l.cn}</p>
+  ML.map((l, i) => `<div class="ml" style="left:${l.x}px;top:${l.top}px;color:${l.c};--d:${i * .08}s"><p class="t">${l.t}</p><p class="c">${l.cn}</p>
   <a class="e enter" href="#${l.go}" data-go="${l.go}">Enter ${ARROW}</a></div>`).join('') + '</div>';
 /* the stage: closed box → (unfold, zoom out, turn 90°) → phone homepage */
 function stageT(state) {
   const W = innerWidth, H = innerHeight;
   if (state === 'closed') { const k = Math.min(W * .86 / 465, H * .78 / 627); return `translate(${W/2}px,${H/2}px) scale(${k}) rotate(0deg) translate(-721px,-466px)`; }
-  const k = Math.min(W / 808, H / 1200); return `translate(${W/2}px,${H/2}px) scale(${k}) rotate(90deg) translate(-720px,-404px)`;
+  const k = Math.min(W / 808, H / 1200); return `translate(${W/2 - W * .035}px,${H/2}px) scale(${k}) rotate(90deg) translate(-720px,-404px)`;
 }
 function setStage(state, animate) {
   const st = $('#stage');
@@ -476,6 +486,13 @@ function mEnter(name) {
   w.animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: `inset(${hero.top}px 0 ${Math.max(0, innerHeight - hero.bottom)}px 0)` }],
     { duration: 650, delay: 120, easing: 'cubic-bezier(.6,0,.25,1)', fill: 'forwards' }).onfinish = () => w.remove();
   clearTimeout(pg._t); pg._t = setTimeout(() => pg.classList.replace('go', 'done'), 3200);
+  if (name === 'map') {
+    const v = pg.querySelector('.mdraw'), done = () => { v.ontimeupdate = v.onended = null; v.pause(); pg.classList.remove('drawing'); };
+    pg.classList.add('drawing'); v.currentTime = 0;
+    v.ontimeupdate = () => { if (v.currentTime >= 3.7) done(); };
+    v.onended = done;
+    v.play().catch(done);
+  }
 }
 /* ---------- navigation ---------- */
 const VIDEO = { about: 'video/about-enter.mp4?v=1797204821', artworks: 'video/artworks-enter.mp4?v=1797204821', map: 'video/map-enter.mp4?v=1797204821' };
@@ -483,6 +500,7 @@ let current = null;
 
 function show(name) {
   current = name;
+  if (name !== 'home') $('#intro').classList.remove('fromvid');
   const ph = isPhone();
   document.body.classList.toggle('phone', ph);
   $('#intro').hidden = !(name === 'intro' || (ph && name === 'home'));
@@ -530,6 +548,12 @@ document.addEventListener('keydown', e => {
 
 /* ---------- intro: starts only from ENTER ---------- */
 const iv = $('#introVid');
+/* the phone gets its own intro: same motion, but the walls carry no text, so nothing reads sideways when the box turns */
+if (isPhone()) {
+  iv.poster = 'm/intro-poster.webp?v=1797213006';
+  iv.innerHTML = `<source src="video/m-unfold-hevc.mp4?v=1797213006" type='video/mp4; codecs="hvc1.1.6.L153.B0"'><source src="video/m-unfold.mp4?v=1797213006" type="video/mp4">`;
+  iv.load();
+}
 let started = false;
 function startIntro() {
   if (started) return; started = true;
@@ -538,11 +562,11 @@ function startIntro() {
   iv.currentTime = GO_FROM;
   iv.play().then(() => { if (isPhone()) requestAnimationFrame(() => setStage('home', true)); }).catch(() => show('home'));
 }
-iv.addEventListener('ended', () => show('home'));
+iv.addEventListener('ended', () => { if (isPhone()) $('#intro').classList.add('fromvid'); show('home'); });
 /* before ENTER: hold still on the frame where the ENTER hint is showing */
 const HOLD_A = 0.6, GO_FROM = 1.15;
 function startHold() { if (!started) { iv.pause(); iv.currentTime = HOLD_A; } }
-iv.addEventListener('loadeddata', startHold, { once: true });
+['loadedmetadata', 'loadeddata', 'canplay'].forEach(ev => iv.addEventListener(ev, startHold, { once: true }));
 if (iv.readyState >= 2) startHold();
 $('#enterBtn').addEventListener('click', startIntro);
 $('#enterBtn').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); startIntro(); } });
