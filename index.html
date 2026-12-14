@@ -85,7 +85,10 @@
   @font-face { font-family: BJ; src: url(fonts/bigjohn-bold.woff) format("woff"); font-weight: 700; }
   @font-face { font-family: YF; src: url(fonts/yufan-subset.woff) format("woff"); }
   #stage { position: absolute; inset: 0; }
-  #mbox, #mlabels { display: none; }
+  #mbox, #mlabels, #mext { display: none; }
+  /* the rest of the About wall and its flap, past the stage edge, so the box runs off the right side of the phone */
+  body.phone #mext { display: block; position: absolute; left: 0; top: -200px; width: 1440px; height: 200px; opacity: 0; transition: opacity .5s; }
+  body.phone #intro.mhome #mext { opacity: 1; }
   body.phone #stage { inset: auto; left: 0; top: 0; width: 1440px; height: 900px; transform-origin: 0 0; }
   body.phone #stage video, body.phone #stage > svg { position: absolute; inset: 0; width: 1440px; height: 900px; object-fit: fill; }
   body.phone #stage.turning { transition: transform 5.4s cubic-bezier(.5,0,.3,1) .2s; }
@@ -256,6 +259,7 @@
 <div id="intro" class="screen">
  <div id="stage">
   <img id="mbox" src="m/home-box.webp?v=1797209260" alt="">
+  <img id="mext" src="m/home-ext.webp?v=1797214432" alt="">
   <video id="introVid" class="cover" poster="img/intro-poster.webp?v=1797204821" muted playsinline preload="auto">
     <source src="video/unfold-hevc.mp4?v=1797204821" type='video/mp4; codecs="hvc1.1.6.L153.B0"'>
     <source src="video/unfold.mp4?v=1797204821" type="video/mp4">
@@ -462,7 +466,7 @@ $('#mlabels').innerHTML = `<div id="mport"><i class="lid" style="top:-2200px;hei
 function stageT(state) {
   const W = innerWidth, H = innerHeight;
   if (state === 'closed') { const k = Math.min(W * .86 / 465, H * .78 / 627); return `translate(${W/2}px,${H/2}px) scale(${k}) rotate(0deg) translate(-721px,-466px)`; }
-  const k = Math.min(W / 808, H / 1200); return `translate(${W/2 - W * .035}px,${H/2}px) scale(${k}) rotate(90deg) translate(-720px,-404px)`;
+  const k = Math.min(W / 808, H / 1200); return `translate(${W/2 + W * .01}px,${H/2}px) scale(${k}) rotate(90deg) translate(-720px,-404px)`;
 }
 function setStage(state, animate) {
   const st = $('#stage');
